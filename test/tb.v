@@ -23,6 +23,10 @@ module tb ();
   wire [7:0] uio_out;
   wire [7:0] uio_oe;
 
+  // Named single-bit views of pins, so cocotb can trigger on their edges
+  // (Icarus can't trigger on a bit-select like uo_out[0]).
+  wire uart_tx_pin = uo_out[0];
+
   // Top module (must match top_module in info.yaml):
   tt_um_pendu1699_proto_emu user_project (
       .ui_in  (ui_in),    // Dedicated inputs

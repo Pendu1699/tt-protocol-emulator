@@ -80,3 +80,41 @@ Convention:
 **Open issues found**
 - `src/config.json` has `CLOCK_PERIOD: 20` (50 MHz), but we intend a 60 MHz
   clock (16.67 ns). To be decided before timing sign-off.
+
+---
+
+## 2026-12-15 — Warm-up: fixed-function UART TX
+
+**AI did**
+- Wrote `src/uart_tx.v` (8N1, `CLKS_PER_BIT` parameter, 10-bit shift register,
+  registered TX output) with teaching comments.
+- Wrote `test/models/uart.py`: a pin-level UART receiver model that times in
+  nanoseconds and samples mid-bit. It only looks at the wire, so it can be
+  reused to check the programmable engine later.
+- Wrote `test/unit/test_uart_tx.py` (cocotb runner + pytest), run at
+  CLKS_PER_BIT = 1, 2, 7, 521: idle-high after reset, single byte, exact
+  frame length (10 bit periods), 42 random/edge-case bytes back to back.
+- Wrote `scripts/synth_area.sh` (Yosys → IHP cells, area in seconds).
+- Wrote the top-level spec test `uart_from_pins` in `test/test.py` for the
+  author's Exercise 2, and checked it against a private reference wiring
+  (not committed) so the exercise test is known-good.
+
+**Bugs found along the way (all in test code, none in the RTL)**
+- No `timescale for unit tests → Icarus used 1 s units; set in the runner.
+- Frame-length test counted one cycle short (it started counting after
+  `send()` returned); fixed by timestamping `busy`'s own edges.
+- Icarus can't trigger on `uo_out[0]`; added a named `uart_tx_pin` wire in tb.v.
+- cocotb Clock needs an even period: 16666 ps (~60 MHz).
+
+**Verified**
+- `pytest test/unit/test_uart_tx.py` → 4 passed (4 divisors × 4 tests).
+- Mutation check: planting a 9-bit frame bug makes 2 tests fail (frame
+  length, and the model's framing error), so the tests can catch real bugs.
+- `verilator --lint-only -Wall` clean at all 4 divisors (fixed one
+  WIDTHTRUNC on the LAST_CLK constant).
+- Area estimate: 124 cells, 2036 µm² (~0.065 tile), 55% of it flip-flops.
+
+**Human (author) to do**
+- Exercise 1: `start_ignored_while_busy` test.
+- Exercise 2: wire `uart_tx` to pins in `src/project.v` (2-flop synchroniser +
+  edge detect on SEND).
