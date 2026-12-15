@@ -16,7 +16,8 @@ NIX_ARGS="--arg nixpkgsBase /nixpkgs/cee01fe2c16da2d972b56c595d96b53fdd8ecc3f \
 
 ls "$REPO"/tt_submission/*.gds* >/dev/null
 
-docker exec -w "$REPO" "$CONTAINER" sh -c "
+# precheck.py reads the PDK name from $PDK (default sky130A), as CI sets it.
+docker exec -w "$REPO" -e PDK=ihp-sg13cmos5l -e PDK_ROOT="${PDK_ROOT:-/home/user/pdk}" "$CONTAINER" sh -c "
   nix-shell scripts/precheck-shell.nix $NIX_ARGS --run '
     set -e
     cd tt/precheck
