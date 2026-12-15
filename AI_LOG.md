@@ -67,8 +67,12 @@ Convention:
     limit while LibreLane kept running in its container. The two files the
     wrapper writes afterwards (`commit_id.json`, `pdk.json`) were produced by
     calling tt-support-tools' own functions, then `--create-tt-submission`.
-- Precheck: toolchain built; run _(in progress)_. Needed Python 3.11 (as in CI)
-  because the pinned numpy 1.26.4 has no Python 3.13 wheel.
+- Precheck (local, `scripts/precheck.sh`): **all 10 checks pass**, including
+  KLayout SG13CMOS5L DRC (~17 min). Two fixes to match CI: Python 3.11 (pinned
+  numpy 1.26.4 has no 3.13 wheel), and set `PDK=ihp-sg13cmos5l` (precheck.py
+  otherwise defaults to sky130A paths).
+- Gate-level sim: `make -B GATES=yes` on the hardened netlist → PASS.
+- Not yet verified: the same flow on GitHub Actions (no public repo yet).
 
 **Human context**
 - HDL experience: a little Verilog. Explanations pitched accordingly.
