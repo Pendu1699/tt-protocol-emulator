@@ -56,9 +56,22 @@ Convention:
 
 **Verified**
 - `cd test && make -B` → `test.test_project PASS` (Icarus, RTL).
-- Local GDS harden: reached step 62 (Magic DRC) with an empty `error.log`;
-  final result _(pending)_.
-- Precheck: toolchain built; run _(pending harden)_.
+- Local GDS harden (LibreLane 3.1.0rc1, 8x4, template adder): flow complete.
+  Manufacturability report: Antenna, LVS, DRC all passed. Magic DRC errors 0,
+  LVS errors 0, route DRC 0; setup WNS +10.3 ns, hold WNS +7.9 ns at the
+  template's 20 ns period. Die area 1.225 mm². 79 logic cells (excluding
+  fill/tap).
+  - Magic DRC alone took ~64 min single-threaded for the 8x4 die; budget for
+    this in every full harden.
+  - The `tt_tool --harden` wrapper was killed by the sandbox's 60-min task
+    limit while LibreLane kept running in its container. The two files the
+    wrapper writes afterwards (`commit_id.json`, `pdk.json`) were produced by
+    calling tt-support-tools' own functions, then `--create-tt-submission`.
+- Precheck: toolchain built; run _(in progress)_. Needed Python 3.11 (as in CI)
+  because the pinned numpy 1.26.4 has no Python 3.13 wheel.
+
+**Human context**
+- HDL experience: a little Verilog. Explanations pitched accordingly.
 
 **Open issues found**
 - `src/config.json` has `CLOCK_PERIOD: 20` (50 MHz), but we intend a 60 MHz

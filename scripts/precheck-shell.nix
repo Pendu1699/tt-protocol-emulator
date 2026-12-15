@@ -9,5 +9,9 @@ let
   klayoutPkgs = import nixpkgsKlayout { };
 in
 pkgs.mkShell {
-  buildInputs = [ klayoutPkgs.klayout pkgs.magic-vlsi pkgs.python3 ];
+  # CI runs precheck.py under Python 3.11 (actions/setup-python), and its
+  # pinned numpy 1.26.4 has no Python 3.13 wheel. Prebuilt (manylinux) wheels
+  # need libstdc++/zlib, which NixOS does not put on the default search path.
+  buildInputs = [ klayoutPkgs.klayout pkgs.magic-vlsi pkgs.python311 ];
+  LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib pkgs.zlib ];
 }

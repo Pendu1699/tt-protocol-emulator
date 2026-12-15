@@ -20,7 +20,7 @@ docker exec -w "$REPO" "$CONTAINER" sh -c "
   nix-shell scripts/precheck-shell.nix $NIX_ARGS --run '
     set -e
     cd tt/precheck
-    [ -d /root/precheck-venv ] || python3 -m venv /root/precheck-venv
+    [ -x /root/precheck-venv/bin/python3.11 ] || python3.11 -m venv /root/precheck-venv
     . /root/precheck-venv/bin/activate
     pip install -q -r requirements.txt
     python precheck.py --gds $REPO/tt_submission/*.gds* --tech ihp-sg13cmos5l
