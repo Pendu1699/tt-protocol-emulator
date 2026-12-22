@@ -118,3 +118,27 @@ Convention:
 - Exercise 1: `start_ignored_while_busy` test.
 - Exercise 2: wire `uart_tx` to pins in `src/project.v` (2-flop synchroniser +
   edge detect on SEND).
+
+---
+
+## 2026-12-22 — Exercise 1: `start` ignored while busy
+
+**AI did**
+- Provided the fill-in-the-blank outline of the test and explained each line.
+- Guided the author through the 5 blanks with hints and corrections (a time
+  was used where a byte was needed; the final check was inverted at first).
+- Ran the mutation check below on a separate copy of the repo.
+
+**Human decided / changed**
+- Filled in every blank of `start_ignored_while_busy`: send 0x3C, wait `3*n`
+  cycles, send 0x2C while busy, expect only 0x3C and an empty receive queue.
+- Ran the tests and got the passing result.
+
+**Verified**
+- `tabbypy3 -m pytest -q test/unit/test_uart_tx.py` → 4 passed
+  (CLKS_PER_BIT = 1, 2, 7, 521). OSS CAD Suite's Python has cocotb installed.
+- Mutation check: letting `start` restart a frame while busy makes this test
+  fail at divisors 2, 7 and 521, while the 4 older tests still pass.
+
+**Human (author) to do**
+- Exercise 2: wire `uart_tx` to pins in `src/project.v`.
