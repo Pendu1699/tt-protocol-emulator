@@ -142,3 +142,29 @@ Convention:
 
 **Human (author) to do**
 - Exercise 2: wire `uart_tx` to pins in `src/project.v`.
+
+---
+
+## 2027-01-01: First engine pieces: line number, countdown, data wire
+
+**AI did**
+- Taught the Verilog syntax and explained each piece in plain words first.
+- Wrote the module ports and reset branches, the `stay` logic in `countdown.v`,
+  all the unit tests, and the practice wiring in `test/unit/engine_demo.v`.
+- Gave most of the code for the stay and jump rules in `line_num.v`, and one
+  condition in `countdown.v`.
+
+**Human decided / changed**
+- Worked out the three line number rules, the countdown values, and the timing
+  rule (a wire holds for the WAIT number plus one period for each other order
+  read before it changes).
+- Wrote the remaining countdown rules and all the `data_wire.v` rules.
+- Predicted that WAIT 9 holds the wire at 0 for 10 periods before seeing the result.
+
+**Verified**
+- Unit tests: line number 4/4, countdown 5/5, data wire 3/3.
+- The three pieces together: WAIT 1, 3 and 9 hold the wire for 2, 4 and 10 periods.
+- Planted mistakes in each piece make its tests fail.
+
+**Human (author) to do**
+- SHIFT, COUNT and LOOP, then the full UART list.
