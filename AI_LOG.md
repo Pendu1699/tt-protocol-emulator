@@ -1,6 +1,6 @@
 # AI usage log
 
-This log records how AI assistance (Claude Code) was used on this project. It
+This log records how AI assistance was used on this project. It
 feeds the "AI usage" section of the final write-up. Each entry says what the AI
 generated, what the human (project author) decided or changed, and what was
 verified and how.
