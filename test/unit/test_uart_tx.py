@@ -117,20 +117,20 @@ async def random_bytes_back_to_back(dut):
     assert got == sent
 
 
-@cocotb.test(skip=True)  # EXERCISE 1: remove `skip=True` once you've written it
+@cocotb.test()
 async def start_ignored_while_busy(dut):
-    """The design promises: `start` is IGNORED while busy.
+    """start pulses while busy must be ignored."""
+    rx, n = await setup(dut)          # n = clock cycles per UART bit
 
-    Write a test that proves it:
-      1. Send 0x3C.
-      2. Partway through the frame (try a few points, e.g. after 3 bit periods),
-         pulse start again with a DIFFERENT byte, e.g. 0xC3.
-      3. Check the receiver gets exactly 0x3C, and that NO second byte arrives
-         (hint: after waiting for idle, `rx.received.empty()` should be True).
-    Useful pieces: setup(), send(), wait_idle(), ClockCycles(dut.clk, k).
-    """
-    raise NotImplementedError("Exercise 1: your test goes here")
+    await send(dut, 0x3c)             # the first byte
+    await ClockCycles(dut.clk, 3*n)  # wait about 3 bit periods (use n)
+    await send(dut, 0x2c)             # a different byte, sent while busy
 
+    got = await with_timeout(rx.recv(), 1, "ms")
+    assert got == 0x3c, f"expected 0x3C, got {got:#04x}"
+
+    await wait_idle(dut)
+    assert rx.received.empty() is True, "a second byte arrived: start was NOT ignored while busy"
 
 # ----------------------------------------------------------------------------
 # pytest entry point: build + run the simulator for several baud divisors
